@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.sql.DataSource;
 import java.util.List;
 import reactor.core.publisher.Flux;
+import org.springframework.ai.tool.ToolCallbackProvider;
+
 
 @RestController
 @RequestMapping("api")
@@ -30,7 +32,7 @@ public class ChatController {
 	private final ChatClient chatClient;
 	private final VectorStore vectorStore;
 
-	public ChatController (ChatClient.Builder chatClient, DataSource dataSource, VectorStore vectorStore){
+   public ChatController (ChatClient.Builder chatClient, DataSource dataSource, VectorStore vectorStore, ToolCallbackProvider tools){
 		var chatMemoryRepository = JdbcChatMemoryRepository.builder()
 			.dataSource(dataSource)
 			.dialect(new PostgresChatMemoryRepositoryDialect())
@@ -49,6 +51,7 @@ public class ChatController {
 				MessageChatMemoryAdvisor.builder(chatMemory).build(),
 				QuestionAnswerAdvisor.builder(vectorStore).build())
 			.defaultTools(new DateTimeTools(), new WeatherTools())
+			.defaultToolCallbacks(tools)
 			.build();
 	}
 
